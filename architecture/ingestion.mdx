@@ -19,7 +19,7 @@ job runs it for every source; see [Re-indexing](/operations/re-indexing).
 
 ## Why batches of 256
 
-Each point is a 768-float vector plus its payload (the chunk text and its metadata), about 12 KB as JSON. A batch of
+Each point is a vector (768 floats for `bge-base-en-v1.5`, 1024 for `bge-m3`, set by `EMBEDDING_MODEL`) plus its payload (the chunk text and its metadata), about 12 to 13 KB as JSON. A batch of
 256 points is about 3 MB per request, well under Qdrant's 32 MB request limit, and big enough that the per-request
 overhead doesn't dominate. The batch size is `UPSERT_BATCH_SIZE`.
 

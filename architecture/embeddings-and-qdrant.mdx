@@ -18,15 +18,18 @@ answers by vector similarity in Qdrant.
 Questions and chunks must be embedded with the same model: vectors from two models can't be compared, and Qdrant
 refuses a vector whose size doesn't match the collection's.
 
-The vector size is not a setting: the app takes it from the embedding model, and checks on start that the collection
-behind the alias has that size. (Until June 2026 it was hard-coded; see SRE-961.)
+The vector size is not a setting: the app takes it from `EMBEDDING_MODEL` through the `MODELS` table in
+`lumi/embeddings.py` (`bge-base-en-v1.5` 768, `bge-large-en-v1.5` 1024, `bge-m3` 1024; an unknown model raises a
+`ValueError`). `python -m lumi.migrate` creates the next versioned collection with that size. (Until HELP-23 it was
+hard-coded to 768 in `lumi/store.py`; see SRE-961.)
 
 ## Qdrant
 
 - Cluster: `qdrant-lumi.prod.lumenfold.internal:6333`, run by SRE.
 - Lumi reads and writes through the alias **`lumi_chunks`**, never a collection name.
 - The alias points at a versioned collection: today **`lumi_chunks_v1`** (`bge-base-en-v1.5`, 768 dimensions,
-  cosine distance, created 2026-06-17).
+  cosine distance, created 2026-06-17). A collection keeps the size of the model it was built for: after a migration to
+  `bge-m3`, `lumi_chunks_v2` has 1024 dimensions.
 - One point per chunk. The payload holds `source`, `doc_id`, `title`, `url`, `heading`, `text` and `hash` (the document's content hash).
 
 ## Changing the embedding model
